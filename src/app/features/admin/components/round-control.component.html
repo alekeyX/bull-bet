@@ -1,0 +1,229 @@
+<div class="stack">
+  @if (manageable().length > 1) {
+    <div class="round-picker" role="tablist" aria-label="Rondas en curso">
+      @for (r of manageable(); track r.id) {
+        <button type="button" class="chip" [class.selected]="round()?.id === r.id" (click)="pick(r.id)">
+          #{{ r.number }} {{ r.riderName }}
+        </button>
+      }
+    </div>
+  }
+
+  @if (round(); as r) {
+    <article class="card card-gold stack">
+      <header class="row-between">
+        <div>
+          <p class="eyebrow">Ronda #{{ r.number }}</p>
+          <h2 class="row"><app-icon name="bull" [size]="26" /> {{ r.riderName }}</h2>
+        </div>
+        <app-round-status-badge [status]="r.status" />
+      </header>
+
+      <div class="row-between pool-row">
+        <span class="muted">En juego · {{ r.betsCount | count: 'apuesta' }}</span>
+        <app-pool-amount [amount]="r.pool" />
+      </div>
+
+      <!-- Tipos de apuesta de la ronda, cada uno con su pozo -->
+      @if (timeMarket(); as m) {
+        <div class="market-block">
+          <p class="market-title"><app-icon name="timer" [size]="16" /> {{ m.question }} <span class="faint num">pozo {{ m.pool | bs }}</span></p>
+          <div class="market">
+            @for (o of m.options; track o.id) {
+              <span class="market-item">
+                <strong>{{ o.label }}</strong>
+                @if (r.status === 'PENDING') {
+                  <small class="faint">{{ o | optionRange }}</small>
+                } @else {
+                  <small class="faint num">{{ o.staked | bs }} · {{ o.betsCount }}</small>
+                }
+              </span>
+            }
+          </div>
+        </div>
+      }
+      @for (m of specials(); track m.id) {
+        <div class="market-block special">
+          <p class="market-title">
+            <app-icon name="star" [size]="16" /> {{ m.question }} <span class="faint num">pozo {{ m.pool | bs }}</span>
+            @if ((r.status === 'PENDING' || r.status === 'OPEN') && m.betsCount === 0) {
+              <button type="button" class="icon-btn mini" (click)="removeSpecial(m.id)" [attr.aria-label]="'Quitar ' + m.question">
+                <app-icon name="close" [size]="14" />
+              </button>
+            }
+          </p>
+          @if (r.status !== 'PENDING') {
+            <div class="market">
+              @for (o of m.options; track o.id) {
+                <span class="market-item"><strong>{{ o.label }}</strong> <small class="faint num">{{ o.staked | bs }} · {{ o.betsCount }}</small></span>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      @switch (r.status) {
+        @case ('PENDING') {
+          <div class="field">
+            <span>Cortes de tiempo en segundos</span>
+            <div class="inline-form">
+              <input class="input" [formControl]="cutPoints" placeholder="10, 20, 30" inputmode="decimal" />
+              <button type="button" class="btn" [disabled]="action.busy()" (click)="saveCutPoints(r)">Guardar</button>
+            </div>
+            <span class="hint">Con 10, 20, 30 → menos de 10 · 10 a 20 · 20 a 30 · 30 o más. Cada tiempo cae en una sola categoría (el límite inferior se incluye). Decimales con punto: 7.5</span>
+          </div>
+        }
+      }
+
+      @if (r.status === 'PENDING' || r.status === 'OPEN') {
+        <div class="field">
+          <span>Apuesta especial de Sí / No (opcional, máximo 5)</span>
+          <div class="inline-form">
+            <input class="input" [formControl]="specialQuestion" placeholder="¿Pierde el sombrero?" maxlength="80" />
+            <button type="button" class="btn" [disabled]="action.busy() || specialQuestion.value.trim().length < 3" (click)="addSpecial(r)"
+                    aria-label="Añadir apuesta especial">
+              <app-icon name="plus" [size]="18" />
+            </button>
+          </div>
+          <span class="hint">Tiene su propio pozo: quienes acierten (Sí o No) se lo reparten en proporción a lo apostado. Solo se puede quitar mientras nadie haya apostado a ella.</span>
+        </div>
+      }
+
+      @switch (r.status) {
+        @case ('PENDING') {
+          <div class="actions">
+            <button type="button" class="btn btn-gold btn-lg" [disabled]="action.busy()" (click)="openBetting(r)">
+              <app-icon name="ticket" /> Abrir apuestas
+            </button>
+            <button type="button" class="btn btn-danger" [disabled]="action.busy()" (click)="cancelRound(r)">Cancelar ronda</button>
+          </div>
+        }
+        @case ('OPEN') {
+          <div class="actions">
+            <button type="button" class="btn btn-gold btn-lg" [disabled]="action.busy()" (click)="closeBetting(r)">
+              <app-icon name="lock" /> Cerrar apuestas
+            </button>
+            <button type="button" class="btn btn-danger" [disabled]="action.busy()" (click)="cancelRound(r)">Cancelar y reembolsar</button>
+          </div>
+        }
+        @case ('CLOSED') {
+          <div class="stack-sm">
+            <label class="field">
+              <span>Tiempo que aguantó (segundos)</span>
+              <input class="input input-time num" type="number" inputmode="decimal" step="0.01" min="0"
+                     [formControl]="duration" placeholder="12.34" (input)="preview.set(null)" />
+            </label>
+            @if (duration.touched && duration.invalid) { <p class="error-text">Indica un tiempo entre 0 y 9999,99 s.</p> }
+
+            @if (specials().length > 0) {
+              <p class="label">¿Qué pasó en las apuestas especiales?</p>
+              @for (m of specials(); track m.id) {
+                <div class="outcome" role="radiogroup" [attr.aria-label]="m.question">
+                  <span class="outcome-question">{{ m.question }}</span>
+                  <div class="outcome-buttons">
+                    <button type="button" class="chip" role="radio" [attr.aria-checked]="outcomes()[m.id] === true"
+                            [class.selected]="outcomes()[m.id] === true" (click)="setOutcome(m.id, true)">Sí</button>
+                    <button type="button" class="chip" role="radio" [attr.aria-checked]="outcomes()[m.id] === false"
+                            [class.selected]="outcomes()[m.id] === false" (click)="setOutcome(m.id, false)">No</button>
+                  </div>
+                </div>
+              }
+              @if (outcomesTouched() && missingOutcomes() > 0) {
+                <p class="error-text">Indica Sí o No en cada apuesta especial.</p>
+              }
+            }
+
+            <button type="button" class="btn btn-block" [disabled]="action.busy()" (click)="previewSettlement(r)">
+              <app-icon name="timer" /> Calcular ganadores
+            </button>
+          </div>
+
+          @if (preview(); as p) {
+            <div class="preview rise">
+              <p class="eyebrow">Vista previa · nada se ha guardado todavía</p>
+              <p class="muted">{{ p.durationSeconds | seconds }} · en juego {{ p.totalPool | bs }} · {{ p.betsCount | count: 'apuesta' }}</p>
+              @for (m of p.markets; track m.marketId) {
+                <div class="preview-market">
+                  <p class="preview-question">{{ m.question }} <span class="badge badge-finished">{{ m.winningOption.label }}</span></p>
+                  <p class="faint small">Pozo {{ m.totalPool | bs }} · apostado a la opción ganadora {{ m.winningStake | bs }}</p>
+                  @if (m.winners.length > 0) {
+                    <ol class="preview-winners">
+                      @for (w of m.winners; track w.playerId) {
+                        <li>
+                          <span>{{ w.playerName }} <small class="faint num">apostó {{ w.staked | bs }}</small></span>
+                          <strong class="num">{{ w.prize | bs }}</strong>
+                        </li>
+                      }
+                    </ol>
+                  } @else if (m.resolution === 'NO_BETS') {
+                    <p class="muted small">Nadie apostó en este tipo de apuesta.</p>
+                  } @else {
+                    <p class="warn-text small"><app-icon name="alert" [size]="16" /> Nadie acertó: este pozo NO se repartirá y quedará pendiente de tu decisión.</p>
+                  }
+                </div>
+              }
+              <button type="button" class="btn btn-gold btn-lg btn-block" [disabled]="action.busy()" (click)="settle(r, p)">
+                <app-icon name="check" /> Confirmar y liquidar
+              </button>
+            </div>
+          }
+
+          <button type="button" class="btn btn-danger" [disabled]="action.busy()" (click)="cancelRound(r)">Cancelar y reembolsar</button>
+        }
+        @case ('FINISHED') {
+          @if (pendingMarket(); as m) {
+          <form class="stack-sm decision" [formGroup]="decisionForm" (ngSubmit)="resolvePool()">
+            @if (pendingMarkets().length > 1) {
+              <p class="eyebrow">Pozo sin ganadores 1 de {{ pendingMarkets().length }}</p>
+            }
+            <p class="warn-text">
+              <app-icon name="alert" [size]="16" />
+              «{{ m.question }}» · resultado {{ r.durationSeconds | seconds }}: nadie acertó.
+              Decide qué hacer con su pozo de {{ m.result?.totalPool ?? 0 | bs }}.
+            </p>
+            <label class="check"><input type="radio" formControlName="decision" value="REFUND" /> Devolver cada apuesta a quien la hizo</label>
+            <label class="check"><input type="radio" formControlName="decision" value="AWARD" /> Entregar el pozo a un participante</label>
+            @if (isAward()) {
+              <select class="input" formControlName="playerId" aria-label="Participante">
+                <option value="">Elige participante…</option>
+                @for (p of riders(); track p.playerId) { <option [value]="p.playerId">{{ p.name }}</option> }
+              </select>
+            }
+            <label class="field">
+              <span>Motivo (queda registrado)</span>
+              <input class="input" formControlName="note" placeholder="Acordado por el grupo" maxlength="200" />
+            </label>
+            <button type="submit" class="btn btn-gold btn-block" [disabled]="action.busy()">Registrar decisión</button>
+          </form>
+          }
+        }
+      }
+    </article>
+  } @else {
+    <div class="card empty">
+      <app-icon name="bull" [size]="40" />
+      <p>No hay rondas en curso. Crea la siguiente para empezar.</p>
+    </div>
+  }
+
+  <!-- Nueva ronda -->
+  <form class="card stack-sm" [formGroup]="createForm" (ngSubmit)="createRound()">
+    <h3 class="card-title"><app-icon name="plus" /> Nueva ronda</h3>
+    <label class="field">
+      <span>¿Quién se sube al toro?</span>
+      <select class="input" formControlName="rider">
+        <option value="" disabled>Elige al jinete…</option>
+        @for (p of riders(); track p.playerId) { <option [value]="p.playerId">{{ p.name }}</option> }
+        <option [value]="otherRider">Otra persona (no participa en apuestas)</option>
+      </select>
+    </label>
+    @if (isOtherRider()) {
+      <label class="field">
+        <span>Nombre del jinete</span>
+        <input class="input" formControlName="otherName" maxlength="40" />
+      </label>
+    }
+    <button type="submit" class="btn btn-block" [disabled]="createForm.invalid || action.busy()">Crear ronda</button>
+    <p class="hint">La ronda hereda las categorías de tiempo de la anterior. El jinete no puede apostar en su propia ronda.</p>
+  </form>
+</div>

@@ -1,0 +1,119 @@
+<section class="page">
+  @if (game.error() && !game.loaded()) {
+    <div class="card empty">
+      <app-icon name="alert" [size]="40" />
+      <p>{{ game.error()?.message }}</p>
+      <button type="button" class="btn" (click)="game.refresh()"><app-icon name="refresh" /> Reintentar</button>
+    </div>
+  } @else if (!game.loaded()) {
+    <div class="card empty"><app-icon name="bull" [size]="44" /><p>Cargando el rodeo…</p></div>
+  } @else if (game.event(); as event) {
+    <!-- Bienvenida y saldo -->
+    <header class="hero card card-gold">
+      <div class="hero-text">
+        <p class="eyebrow">{{ event.status === 'FINISHED' ? 'Evento finalizado' : 'Esta noche' }}</p>
+        <h1 class="gold-text">{{ event.name }}</h1>
+        @if (player.me(); as me) {
+          <p class="muted">Hola, <strong class="you">{{ me.player.name }}</strong> 🤠</p>
+        } @else if (player.hasToken()) {
+          <p class="muted">Cargando tu saldo…</p>
+        } @else if (event.status === 'ACTIVE' && event.registrationOpen) {
+          <p class="muted">Modo espectador · regístrate con tu nombre para apostar.</p>
+          <a routerLink="/registro" class="btn btn-gold register-cta"><app-icon name="hat" /> Registrarme para apostar</a>
+        } @else {
+          <p class="muted">Modo espectador · pide al organizador tu QR personal para apostar.</p>
+        }
+      </div>
+      @if (player.me(); as me) {
+        <div class="hero-balance">
+          <span class="eyebrow">Tu saldo</span>
+          <span class="balance num display gold-text">{{ me.balance | bs }}</span>
+          <span class="faint small">Apostado: {{ me.totalBet | bs }}</span>
+        </div>
+      }
+    </header>
+
+    @if (player.error()?.code === 'PLAYER_UNAUTHORIZED') {
+      <p class="card notice">{{ player.error()?.message }}</p>
+    }
+
+    <div class="grid-lg-2">
+      <div class="stack">
+        <!-- Ronda actual -->
+        <article class="card current">
+          <div class="row-between">
+            <h2 class="card-title"><app-icon name="bull" [size]="24" /> Ronda actual</h2>
+            @if (game.currentRound(); as round) { <app-round-status-badge [status]="round.status" /> }
+          </div>
+          @if (game.currentRound(); as round) {
+            <p class="eyebrow">Ronda #{{ round.number }} · sube al toro</p>
+            <p class="rider display">{{ round.riderName }}</p>
+            <div class="pool-box">
+              <span class="eyebrow">Pozo de la ronda</span>
+              <app-pool-amount [amount]="round.pool" [large]="true" />
+              <span class="faint small">{{ round.betsCount | count: 'apuesta' }}</span>
+            </div>
+            @if (myBetsInCurrent().length > 0) {
+              <p class="small muted">Tienes {{ myBetsInCurrent().length | count: 'apuesta' }} en esta ronda.</p>
+            }
+            @if (round.status === 'OPEN' && player.me() && !isRiderNow()) {
+              <a routerLink="/apostar" class="btn btn-gold btn-lg btn-block"><app-icon name="ticket" /> Apostar ahora</a>
+            } @else if (round.status === 'OPEN' && isRiderNow()) {
+              <p class="notice-inline">¡Te toca montar! No puedes apostar en tu propia ronda.</p>
+            } @else if (round.status === 'CLOSED') {
+              <p class="notice-inline">Apuestas cerradas · esperando el tiempo del jinete.</p>
+            } @else if (round.status === 'PENDING') {
+              <p class="notice-inline">Las apuestas se abren en breve.</p>
+            } @else if (round.status === 'FINISHED') {
+              <a routerLink="/resultados" class="btn btn-block">Ver resultado</a>
+            }
+          } @else {
+            <p class="muted">Todavía no hay rondas. ¡Prepara tus monedas!</p>
+          }
+        </article>
+
+        <!-- Últimos resultados -->
+        <section class="stack-sm">
+          <div class="row-between">
+            <h2 class="section-title">Últimos resultados</h2>
+            @if (latestResults().length > 0) { <a routerLink="/resultados" class="small">Ver todos</a> }
+          </div>
+          @for (round of latestResults(); track round.id) {
+            <app-round-result-card [round]="round" [compact]="true" [myBets]="player.betsByRound().get(round.id) ?? []" />
+          } @empty {
+            <p class="muted card">Aún no hay resultados.</p>
+          }
+        </section>
+      </div>
+
+      <!-- Ranking -->
+      <section class="card">
+        <div class="row-between">
+          <h2 class="card-title"><app-icon name="podium" [size]="24" /> Ranking</h2>
+          <a routerLink="/ranking" class="small">Completo</a>
+        </div>
+        <app-leaderboard-table [entries]="game.leaderboard()" [highlightPlayerId]="player.playerId()" [compact]="true" [limit]="5" />
+      </section>
+    </div>
+
+    <!-- Acceso del organizador y del dispositivo -->
+    <footer class="footer-actions">
+      @if (admin.isAdmin()) {
+        <a routerLink="/admin" class="btn btn-gold btn-block"><app-icon name="settings" /> Panel del organizador</a>
+      } @else {
+        <a routerLink="/admin/entrar" class="btn btn-ghost btn-sm"><app-icon name="lock" [size]="16" /> Organizador</a>
+      }
+      @if (player.hasToken()) {
+        <button type="button" class="btn btn-ghost btn-sm" (click)="forgetDevice()">
+          <app-icon name="logout" [size]="16" /> Salir en este celular
+        </button>
+      }
+    </footer>
+  } @else {
+    <div class="card empty">
+      <app-icon name="hat" [size]="44" />
+      <h2>El evento aún no fue creado</h2>
+      <p>El organizador debe crearlo siguiendo el README.</p>
+    </div>
+  }
+</section>

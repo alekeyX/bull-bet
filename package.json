@@ -1,0 +1,47 @@
+{
+  "name": "bull-bets",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "env": "node scripts/generate-env.mjs",
+    "prestart": "npm run env",
+    "start": "ng serve",
+    "start:lan": "npm run env && ng serve --host 0.0.0.0",
+    "prebuild": "npm run env",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "pretest": "npm run env",
+    "test": "ng test --watch=false",
+    "test:db": "node --test supabase/tests/",
+    "verify": "npm run test:db && npm test && npm run build"
+  },
+  "private": true,
+  "packageManager": "npm@10.8.2",
+  "dependencies": {
+    "@angular/common": "^21.2.0",
+    "@angular/compiler": "^21.2.0",
+    "@angular/core": "^21.2.0",
+    "@angular/forms": "^21.2.0",
+    "@angular/platform-browser": "^21.2.0",
+    "@angular/router": "^21.2.0",
+    "@fontsource/rye": "^5.3.1",
+    "@supabase/supabase-js": "^2.120.0",
+    "qrcode": "^1.5.4",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^21.2.33",
+    "@angular/cli": "^21.2.33",
+    "@angular/compiler-cli": "^21.2.0",
+    "@electric-sql/pglite": "^0.6.3",
+    "@types/qrcode": "^1.5.6",
+    "jsdom": "^28.0.0",
+    "prettier": "^3.8.1",
+    "typescript": "~5.9.2",
+    "vitest": "^4.0.8"
+  },
+  "engines": {
+    "node": "^20.19.0 || ^22.12.0 || >=24.0.0"
+  }
+}

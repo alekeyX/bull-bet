@@ -1,0 +1,49 @@
+:host { display: block; }
+
+.round-picker { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.round-picker .chip { white-space: nowrap; }
+
+h2.row { margin-top: 2px; }
+.pool-row { padding: 10px 12px; border-radius: 12px; background: rgba(0, 0, 0, 0.25); }
+
+.market-block { display: flex; flex-direction: column; gap: 6px; }
+.market-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; font-weight: 700; font-size: 0.92rem; }
+.market-title app-icon { color: var(--gold); }
+.market-title .faint { font-weight: 400; font-size: 0.82rem; }
+.market-block.special .market-title { color: var(--gold-light); }
+.market { display: flex; flex-wrap: wrap; gap: 6px; }
+.market-item {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 10px; border-radius: 10px; font-size: 0.85rem;
+  border: 1px solid var(--border-soft); background: rgba(255, 255, 255, 0.03);
+}
+.market-item.special { border-color: var(--border); color: var(--gold-light); }
+.icon-btn.mini { width: 24px; height: 24px; border-radius: 6px; }
+
+.inline-form { display: flex; gap: 8px; }
+.inline-form .input { flex: 1; min-width: 0; }
+
+.actions { display: grid; gap: 8px; }
+.input-time { font-size: 1.6rem; font-weight: 800; text-align: center; min-height: 60px; }
+
+.preview {
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 14px; border-radius: 14px; border: 1px dashed var(--gold); background: rgba(217, 164, 65, 0.07);
+}
+.preview p { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.preview-market { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px solid var(--border-soft); }
+.preview-question { margin: 0; font-weight: 700; }
+.preview-winners { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.preview-winners li { display: flex; justify-content: space-between; gap: 10px; }
+.small { font-size: 0.85rem; }
+
+.outcome {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 8px 10px; border-radius: 12px; border: 1px solid var(--border-soft); background: rgba(0, 0, 0, 0.2);
+}
+.outcome-question { font-weight: 700; }
+.outcome-buttons { display: flex; gap: 6px; }
+.outcome-buttons .chip { min-width: 64px; justify-content: center; }
+
+.warn-text { display: flex; align-items: center; gap: 6px; color: var(--warning); }
+.decision { padding-top: 4px; }

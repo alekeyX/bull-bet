@@ -1,0 +1,214 @@
+<section class="page">
+  <header class="page-title">
+    <h1 class="gold-text">Apostar</h1>
+    @if (player.me(); as me) {
+      <span class="muted">Saldo <strong class="num">{{ me.balance | bs }}</strong></span>
+    }
+  </header>
+
+  @if (!player.hasToken()) {
+    <!-- Solo apuesta quien está registrado: primero el nombre, después las apuestas. -->
+    <div class="card card-gold stack register-card">
+      <div>
+        <p class="eyebrow">Paso 1 de 2</p>
+        <h2>Regístrate para apostar</h2>
+        <p class="muted">Escribe tu nombre una sola vez. Después podrás apostar en todas las rondas desde este celular.</p>
+      </div>
+      <app-register-form />
+    </div>
+  } @else if (store.confirmation(); as confirmation) {
+    <!-- Confirmación visual -->
+    <div class="card card-gold confirm">
+      <div class="coin-burst" aria-hidden="true"><app-icon name="coin" [size]="64" [stroke]="1.4" /></div>
+      <h2 class="gold-text">¡Apuesta confirmada!</h2>
+      <p class="confirm-amount num display">{{ confirmation.bet.amount | bs }}</p>
+      <p>
+        @if (confirmation.bet.marketKind === 'SPECIAL') {
+          {{ confirmation.bet.marketQuestion }} → <strong>{{ confirmation.bet.optionLabel }}</strong>
+        } @else {
+          a <strong>{{ confirmation.bet.optionLabel }}</strong>
+        }
+      </p>
+      <p class="muted small">
+        Ronda #{{ confirmation.roundNumber }} · {{ confirmation.riderName }}<br />
+        Registrada a las {{ confirmation.bet.createdAt | date: 'HH:mm:ss' }} (hora del servidor) · n.º {{ confirmation.bet.sequenceNumber }}
+      </p>
+      @if (confirmation.duplicate) {
+        <p class="hint">Esta apuesta ya estaba registrada: no se cobró dos veces.</p>
+      }
+      <p class="muted">Saldo restante: <strong class="num">{{ confirmation.balance | bs }}</strong></p>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-gold btn-block" (click)="store.anotherBet()">Hacer otra apuesta</button>
+        <a routerLink="/" class="btn btn-ghost btn-block">Ir al inicio</a>
+      </div>
+    </div>
+  } @else if (store.round(); as round) {
+    <!-- Ronda abierta -->
+    <article class="card card-gold rider-card">
+      <div>
+        <p class="eyebrow">Ronda #{{ round.number }} · se sube al toro</p>
+        <p class="rider display"><app-icon name="bull" [size]="30" /> {{ round.riderName }}</p>
+      </div>
+      <div class="rider-pool">
+        <span class="eyebrow">En juego</span>
+        <app-pool-amount [amount]="round.pool" />
+      </div>
+    </article>
+
+    @if (store.isRider()) {
+      <p class="card notice">¡Te toca montar! No puedes apostar en tu propia ronda.</p>
+    } @else {
+      <p class="how-it-works muted small">
+        <app-icon name="info" [size]="16" />
+        Cada tipo de apuesta tiene su propio pozo. Si aciertas, te llevas una parte del pozo
+        proporcional a lo que apostaste. La cuota cambia mientras entran apuestas.
+      </p>
+
+      @if (store.timeMarket(); as market) {
+        <section class="stack-sm" aria-labelledby="time-heading">
+          <div class="market-head">
+            <h2 id="time-heading" class="section-title"><app-icon name="timer" /> {{ market.question }}</h2>
+            <span class="market-pool">Pozo <strong class="num">{{ market.pool | bs }}</strong></span>
+          </div>
+          <div class="options" role="radiogroup" aria-labelledby="time-heading">
+            @for (option of market.options; track option.id) {
+              <button type="button" class="option" role="radio"
+                      [attr.aria-checked]="store.selectedOptionId() === option.id"
+                      [class.selected]="store.selectedOptionId() === option.id"
+                      (click)="store.selectOption(option.id)">
+                <span class="option-label">{{ option.label }}</span>
+                <span class="option-range num">{{ option | optionRange }}</span>
+                <span class="option-odds">
+                  <strong class="num" [class.faint]="option.staked === 0">{{ option | odds: market }}</strong>
+                  @if (option.staked > 0) {
+                    <span class="faint num">{{ option.staked | bs }}</span>
+                  }
+                </span>
+              </button>
+            }
+          </div>
+        </section>
+      }
+
+      @if (store.specialMarkets().length > 0) {
+        <section class="stack-sm" aria-labelledby="special-heading">
+          <h2 id="special-heading" class="section-title"><app-icon name="star" /> Apuestas especiales</h2>
+          @for (market of store.specialMarkets(); track market.id) {
+            <div class="special" role="radiogroup" [attr.aria-label]="market.question">
+              <div class="market-head">
+                <h3 class="special-question">{{ market.question }}</h3>
+                <span class="market-pool">Pozo <strong class="num">{{ market.pool | bs }}</strong></span>
+              </div>
+              <div class="yes-no">
+                @for (option of market.options; track option.id) {
+                  <button type="button" class="option option-side" role="radio"
+                          [class.side-yes]="option.kind === 'YES'" [class.side-no]="option.kind === 'NO'"
+                          [attr.aria-checked]="store.selectedOptionId() === option.id"
+                          [class.selected]="store.selectedOptionId() === option.id"
+                          (click)="store.selectOption(option.id)">
+                    <span class="option-label">{{ option.label }}</span>
+                    <span class="option-odds">
+                      <strong class="num" [class.faint]="option.staked === 0">{{ option | odds: market }}</strong>
+                      @if (option.staked > 0) {
+                        <span class="faint num">{{ option.staked | bs }}</span>
+                      }
+                    </span>
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        </section>
+      }
+
+      <section class="card stack-sm amount-card" aria-labelledby="amount-heading">
+        <h2 id="amount-heading" class="section-title"><app-icon name="coin" /> Cantidad</h2>
+        <div class="chips">
+          @for (amount of store.quickAmounts(); track amount) {
+            <button type="button" class="chip" [class.selected]="store.amount() === amount" (click)="store.setAmount(amount)">
+              {{ amount | bs }}
+            </button>
+          }
+          @if (store.balance() >= store.minimumBet()) {
+            <button type="button" class="chip" [class.selected]="store.amount() === store.balance()" (click)="store.setAmount(store.balance())">
+              Todo
+            </button>
+          }
+        </div>
+        <label class="field">
+          <span>Monto en Bs (mínimo {{ store.minimumBet() | bs }})</span>
+          <input class="input input-amount num" type="number" inputmode="decimal" min="0" step="1"
+                 [formControl]="store.amountControl" (input)="store.onAmountEdited()" />
+        </label>
+        <p class="faint small">Disponible: {{ store.balance() | bs }}</p>
+      </section>
+
+      <div class="submit-bar">
+        @if (store.submitError(); as message) {
+          <p class="error-text" role="alert">{{ message }}</p>
+        } @else if (store.selectedOption() && store.validationError(); as message) {
+          <p class="error-text">{{ message }}</p>
+        } @else if (store.estimatedPayout(); as payout) {
+          <p class="estimate">
+            Si aciertas cobrarías <strong class="num">≈ {{ payout | bs }}</strong>
+            <span class="faint">con el pozo actual</span>
+          </p>
+        }
+        <button type="button" class="btn btn-gold btn-lg btn-block"
+                [disabled]="store.validationError() !== null || store.submitting()"
+                (click)="store.submit()">
+          @if (store.submitting()) {
+            Confirmando…
+          } @else if (store.selectionLabel(); as label) {
+            <app-icon name="check" /> Apostar {{ store.amount() | bs }} · {{ label }}
+          } @else {
+            Elige una predicción
+          }
+        </button>
+      </div>
+    }
+
+    @if (store.myBetsInRound().length > 0) {
+      <section class="card stack-sm">
+        <h2 class="section-title">Tus apuestas en esta ronda</h2>
+        <ul class="my-bets">
+          @for (bet of store.myBetsInRound(); track bet.id) {
+            <li>
+              <span>
+                @if (bet.marketKind === 'SPECIAL') {
+                  <span class="muted">{{ bet.marketQuestion }}</span> {{ bet.optionLabel }}
+                } @else {
+                  {{ bet.optionLabel }}
+                }
+              </span>
+              <strong class="num">{{ bet.amount | bs }}</strong>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  } @else {
+    <!-- Sin apuestas abiertas -->
+    <div class="card empty">
+      @if (game.currentRound(); as current) {
+        @if (current.status === 'CLOSED') {
+          <app-icon name="lock" [size]="44" />
+          <h2>Apuestas cerradas</h2>
+          <p>Ronda #{{ current.number }} · ¡{{ current.riderName }} está montando!</p>
+        } @else if (current.status === 'PENDING') {
+          <app-icon name="hat" [size]="44" />
+          <h2>Próximo jinete: {{ current.riderName }}</h2>
+          <p>Las apuestas se abren en breve. Esta pantalla se actualizará sola.</p>
+        } @else {
+          <app-icon name="bull" [size]="44" />
+          <h2>No hay apuestas abiertas</h2>
+          <p>Espera a que el organizador abra la próxima ronda.</p>
+        }
+      } @else {
+        <app-icon name="bull" [size]="44" />
+        <h2>No hay apuestas abiertas</h2>
+        <p>Espera a que el organizador abra la primera ronda.</p>
+      }
+    </div>
+  }
+</section>

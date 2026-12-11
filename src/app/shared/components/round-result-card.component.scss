@@ -1,0 +1,69 @@
+:host { display: block; }
+
+.result { display: flex; flex-direction: column; gap: 14px; }
+.result.cancelled { opacity: 0.75; }
+
+.result-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.rider { display: flex; align-items: center; gap: 8px; margin: 2px 0 0; font-size: 1.25em; }
+
+.time {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 999px;
+  border: 1px solid var(--border); background: rgba(0, 0, 0, 0.25);
+  color: var(--gold-light); font-size: 1.15em; white-space: nowrap;
+}
+
+.facts { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--text-muted); font-size: 0.92em; }
+.facts strong { color: var(--text); }
+
+.market {
+  display: flex; flex-direction: column; gap: 8px;
+  padding-top: 10px; border-top: 1px solid var(--border-soft);
+}
+.market-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; }
+.market-question { margin: 0; font-weight: 700; color: var(--text-muted); }
+.answer { margin-left: 4px; color: var(--gold-light); }
+.market-facts { display: flex; gap: 12px; margin: 0; font-size: 0.88em; color: var(--text-muted); white-space: nowrap; }
+.market-facts strong { color: var(--text); }
+.multiplier { color: var(--gold-light); font-weight: 700; }
+
+.podium { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.podium-item {
+  display: grid; grid-template-columns: 1.6em 1fr auto auto; align-items: center; gap: 10px;
+  padding: 8px 12px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-soft);
+  animation: rise 0.45s ease both;
+}
+.place-icon { display: flex; justify-content: center; color: var(--text-faint); font-size: 0.85em; }
+.winner-name { font-weight: 700; overflow-wrap: anywhere; }
+.staked { font-size: 0.82em; white-space: nowrap; }
+.prize { color: var(--success); font-weight: 700; white-space: nowrap; }
+.place-1 { background: linear-gradient(90deg, rgba(217, 164, 65, 0.22), rgba(217, 164, 65, 0.05)); border-color: var(--border); }
+.place-1 .place-icon { color: var(--gold-light); }
+.place-2 .place-icon { color: #d9d9d9; }
+.place-3 .place-icon { color: #c98a52; }
+.more { margin: 0; font-size: 0.85em; }
+
+.resolution { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; color: var(--text-muted); }
+.resolution.pending { color: var(--warning); }
+
+.mine { border-top: 1px dashed var(--border); padding-top: 10px; }
+.mine ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.mine li { display: flex; justify-content: space-between; gap: 10px; font-size: 0.92em; }
+.bet-outcome { white-space: nowrap; color: var(--text-muted); }
+.bet-correct .bet-outcome { color: var(--success); }
+.bet-wrong .bet-outcome { color: var(--danger); }
+
+.compact { padding: 14px; gap: 10px; }
+.compact .rider { font-size: 1.05em; }
+.compact .staked { display: none; }
+.compact .podium-item { grid-template-columns: 1.6em 1fr auto; padding: 6px 10px; }
+
+@media (max-width: 380px) {
+  .staked { display: none; }
+  .podium-item { grid-template-columns: 1.6em 1fr auto; }
+}
+
+/* Los íconos crecen con el texto (en la TV el texto se agranda con el ancho de la pantalla). */
+.rider app-icon, .time app-icon, .resolution app-icon { width: 1.1em !important; height: 1.1em !important; }
+.place-icon app-icon { width: 1.35em !important; height: 1.35em !important; }

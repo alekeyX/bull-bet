@@ -1,0 +1,52 @@
+@if (!configured) {
+  <app-setup-required />
+} @else {
+  <div class="shell" [class.tv]="tvMode()">
+    @if (!tvMode()) {
+      <header class="topbar">
+        <a routerLink="/" class="brand" aria-label="Bull Bets, inicio">
+          <app-icon name="bull" [size]="30" />
+          <span class="brand-name gold-text">Bull Bets</span>
+        </a>
+        <span class="badge badge-demo" title="Créditos simulados sin valor monetario">DEMO</span>
+        <nav class="tabbar" aria-label="Secciones">
+          <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="tab">
+            <app-icon name="home" [size]="24" /><span>Inicio</span>
+          </a>
+          <a routerLink="/apostar" routerLinkActive="active" class="tab">
+            <span class="tab-icon">
+              <app-icon name="ticket" [size]="24" />
+              @if (bettingOpen()) { <span class="tab-dot" aria-label="Apuestas abiertas"></span> }
+            </span>
+            <span>Apostar</span>
+          </a>
+          <a routerLink="/resultados" routerLinkActive="active" class="tab">
+            <app-icon name="flag" [size]="24" /><span>Resultados</span>
+          </a>
+          <a routerLink="/ranking" routerLinkActive="active" class="tab">
+            <app-icon name="podium" [size]="24" /><span>Ranking</span>
+          </a>
+        </nav>
+        <span class="spacer"></span>
+        <span class="conn" [class.offline]="realtime.status() !== 'live'" [attr.title]="connectionLabel()">
+          <span class="visually-hidden">{{ connectionLabel() }}</span>
+        </span>
+        @if (player.me(); as me) {
+          <a routerLink="/" class="balance-chip" [attr.aria-label]="'Tu saldo: ' + (me.balance | bs)">
+            <app-icon name="coin" [size]="18" />
+            <span class="num">{{ me.balance | bs }}</span>
+          </a>
+        }
+      </header>
+      <p class="demo-strip" role="note">
+        <app-icon name="alert" [size]="14" /> Modo DEMO · créditos simulados en Bs, sin dinero real
+      </p>
+    }
+
+    <main class="content">
+      <router-outlet />
+    </main>
+
+    <app-toast-host />
+  </div>
+}

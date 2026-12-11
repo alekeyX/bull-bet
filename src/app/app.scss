@@ -1,0 +1,80 @@
+.shell { min-height: 100dvh; display: flex; flex-direction: column; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top));
+  border-bottom: 1px solid var(--border-soft);
+}
+/* El desenfoque va en una capa aparte: en el propio encabezado convertiría a la
+   barra de pestañas (position: fixed, dentro del encabezado) en hija de él. */
+.topbar::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: rgba(12, 8, 6, 0.88); backdrop-filter: blur(10px);
+}
+.brand { display: flex; align-items: center; gap: 8px; color: var(--gold); text-decoration: none; flex-shrink: 0; }
+.brand-name { font-family: var(--font-display); font-size: clamp(1.05rem, 4.2vw, 1.35rem); line-height: 1; white-space: nowrap; }
+.badge-demo { flex-shrink: 0; }
+.spacer { flex: 1; }
+
+.conn { width: 10px; height: 10px; border-radius: 50%; background: var(--success); box-shadow: 0 0 8px rgba(124, 196, 127, 0.7); }
+.conn.offline { background: var(--warning); box-shadow: none; animation: blink 1.4s infinite; }
+
+.balance-chip {
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex-shrink: 0;
+  padding: 6px 12px; border-radius: 999px;
+  border: 1px solid var(--border); background: rgba(217, 164, 65, 0.1);
+  color: var(--gold-light); font-weight: 800; text-decoration: none;
+}
+
+.demo-strip {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 5px 12px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.02em;
+  color: #1d1209; background: repeating-linear-gradient(135deg, #e9b44c 0 14px, #ddb056 14px 28px);
+}
+
+.content { flex: 1; padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 12px); }
+
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: rgba(16, 11, 7, 0.96); backdrop-filter: blur(10px);
+  border-top: 1px solid var(--border);
+}
+.tab {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  color: var(--text-faint); text-decoration: none; font-size: 0.72rem; font-weight: 700;
+}
+.tab.active { color: var(--gold-light); }
+.tab.active app-icon { filter: drop-shadow(0 0 6px rgba(243, 212, 136, 0.5)); }
+.tab-icon { position: relative; display: inline-flex; }
+.tab-dot {
+  position: absolute; top: -2px; right: -6px; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--success); animation: live 1.8s infinite;
+}
+
+/* Pantallas muy angostas: se queda el logo y se oculta el nombre. */
+@media (max-width: 359px) {
+  .brand-name { display: none; }
+}
+
+@media (min-width: 900px) {
+  .topbar { gap: 12px; padding-inline: 24px; }
+  .tabbar {
+    position: static; flex: 1; height: auto; padding: 0;
+    display: flex; justify-content: center; gap: 4px;
+    background: none; backdrop-filter: none; border-top: 0;
+  }
+  .tab { flex-direction: row; gap: 8px; padding: 8px 14px; border-radius: 999px; font-size: 0.95rem; }
+  .tab:hover { color: var(--text); background: rgba(255, 255, 255, 0.04); }
+  .tab.active { background: rgba(217, 164, 65, 0.12); }
+  .spacer { display: none; }
+  .content { padding-bottom: 24px; }
+}
+
+/* Modo TV: sin encabezado ni pestañas; cada página escala su tipografía. */
+.tv .content { padding: 0; }
+
+@keyframes blink { 50% { opacity: 0.3; } }
