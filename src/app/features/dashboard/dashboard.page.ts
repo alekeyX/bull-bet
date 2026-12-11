@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AdminSessionService } from '../../core/services/admin-session.service';
 import { GameStateService } from '../../core/services/game-state.service';
 import { PlayerSessionService } from '../../core/services/player-session.service';
 import { IconComponent } from '../../shared/components/icon/icon.component';
+import { MyAccessDialogComponent } from '../event/my-access-dialog.component';
 import { LeaderboardTableComponent } from '../../shared/components/leaderboard-table.component';
 import { PoolAmountComponent } from '../../shared/components/pool-amount.component';
 import { RoundResultCardComponent } from '../../shared/components/round-result-card.component';
@@ -15,7 +16,7 @@ import { CountPipe } from '../../shared/pipes/count.pipe';
   selector: 'app-dashboard-page',
   imports: [
     RouterLink, IconComponent, LeaderboardTableComponent, PoolAmountComponent,
-    RoundResultCardComponent, RoundStatusBadgeComponent, BsPipe, CountPipe,
+    RoundResultCardComponent, RoundStatusBadgeComponent, BsPipe, CountPipe, MyAccessDialogComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './dashboard.page.html',
@@ -26,6 +27,7 @@ export class DashboardPage {
   protected readonly player = inject(PlayerSessionService);
   protected readonly admin = inject(AdminSessionService);
 
+  protected readonly showMyAccess = signal(false);
   protected readonly latestResults = computed(() => this.game.completedRounds().slice(0, 3));
   protected readonly myBetsInCurrent = computed(() => {
     const round = this.game.currentRound();
@@ -37,7 +39,7 @@ export class DashboardPage {
   });
 
   protected forgetDevice(): void {
-    if (confirm('¿Salir en este celular? Tu participante y tu saldo se conservan, pero para volver a entrar necesitarás que el organizador te dé tu QR personal.')) {
+    if (confirm('¿Salir en este celular? Tu participante y tu saldo se conservan. Para volver a entrar necesitarás el enlace de «Mi acceso» (guárdalo antes de salir) o un QR nuevo del organizador.')) {
       this.player.forget();
     }
   }

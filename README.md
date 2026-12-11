@@ -170,7 +170,9 @@ El proyecto ya incluye `vercel.json` y `netlify.toml`: comando `npm run build`, 
 1. **Registro propio (lo más rápido):** en **Participantes → Registro propio** toca **Mostrar QR** y muéstralo en la TV, o comparte el enlace por WhatsApp. Cada persona lo escanea, escribe su nombre y queda dentro con su saldo, sin cuentas ni contraseñas. Recién entonces puede apostar.
    - Los nombres no se repiten (sin distinguir mayúsculas): si ya existe, la app pide otro, por ejemplo con el apellido.
    - Cuando ya estén todos, toca **Cerrar registro**: así nadie se suma a mitad de la noche ni crea una segunda cuenta para tener más créditos. Si alguien llega tarde, añádelo tú.
-   - El acceso queda guardado en el celular. Si alguien cambia de celular o borra los datos del navegador, **no** debe registrarse de nuevo: dale su QR personal (ícono de QR en su fila).
+   - El acceso queda guardado en el celular, aunque se cierre el navegador o se reinicie el teléfono.
+   - **Volver a entrar en otro celular:** en Inicio, **Mi acceso** (o «Guardar mi acceso», junto a su nombre) muestra su QR y enlace personal. Puede escanearlo con el celular nuevo o enviárselo a sí mismo por WhatsApp. Es su llave: quien tenga ese enlace puede apostar como esa persona.
+   - Si ya no tiene el celular anterior ni guardó el enlace, **no** debe registrarse de nuevo: dale un QR nuevo (ícono de QR en su fila). El anterior deja de funcionar.
 2. **Alta por el organizador (alternativa):** en **Participantes**, escribe el nombre y toca **Añadir**. Aparece su **QR personal**; la persona lo escanea y queda dentro. Funciona aunque el registro esté cerrado.
    - El QR personal se muestra **una sola vez**. También se puede **Copiar** o **Compartir** el enlace por WhatsApp.
    - Si alguien pierde el acceso, toca el ícono de QR (*Nuevo QR de acceso*) en su fila. El QR anterior deja de funcionar.

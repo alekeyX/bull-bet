@@ -17,6 +17,8 @@ export class PlayerSessionService {
   private readonly lastError = signal<AppError | null>(null);
 
   readonly hasToken = computed(() => this.tokenState() !== null);
+  /** Token personal guardado en este dispositivo (para «Mi acceso»). */
+  readonly token = this.tokenState.asReadonly();
   readonly me = this.meState.asReadonly();
   readonly error = this.lastError.asReadonly();
   readonly playerId = computed(() => this.meState()?.player.id ?? null);

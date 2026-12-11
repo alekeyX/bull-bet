@@ -14,7 +14,9 @@
         <p class="eyebrow">{{ event.status === 'FINISHED' ? 'Evento finalizado' : 'Esta noche' }}</p>
         <h1 class="gold-text">{{ event.name }}</h1>
         @if (player.me(); as me) {
-          <p class="muted">Hola, <strong class="you">{{ me.player.name }}</strong> 🤠</p>
+          <p class="muted">Hola, <strong class="you">{{ me.player.name }}</strong> 🤠
+            <button type="button" class="link-btn" (click)="showMyAccess.set(true)">Guardar mi acceso</button>
+          </p>
         } @else if (player.hasToken()) {
           <p class="muted">Cargando tu saldo…</p>
         } @else if (event.status === 'ACTIVE' && event.registrationOpen) {
@@ -104,11 +106,17 @@
         <a routerLink="/admin/entrar" class="btn btn-ghost btn-sm"><app-icon name="lock" [size]="16" /> Organizador</a>
       }
       @if (player.hasToken()) {
+        <button type="button" class="btn btn-sm my-access-btn" (click)="showMyAccess.set(true)">
+          <app-icon name="qr" [size]="16" /> Mi acceso
+        </button>
         <button type="button" class="btn btn-ghost btn-sm" (click)="forgetDevice()">
           <app-icon name="logout" [size]="16" /> Salir en este celular
         </button>
       }
     </footer>
+    @if (showMyAccess()) {
+      <app-my-access-dialog (closed)="showMyAccess.set(false)" />
+    }
   } @else {
     <div class="card empty">
       <app-icon name="hat" [size]="44" />

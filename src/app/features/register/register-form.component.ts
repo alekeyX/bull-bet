@@ -40,7 +40,7 @@ import { BsPipe } from '../../shared/pipes/bs.pipe';
         </button>
         <p class="hint">
           Recibes {{ (event?.initialBalance ?? 0) | bs }} en créditos DEMO (sin valor real). Tu acceso queda guardado en este celular.
-          ¿Ya te registraste en otro celular? Pide al organizador tu QR personal.
+          ¿Ya te registraste en otro celular? No te registres de nuevo: abre ahí «Mi acceso» (al pie del Inicio) o pide al organizador tu QR.
         </p>
       </form>
     }
@@ -77,7 +77,7 @@ export class RegisterFormComponent {
     this.error.set(null);
     try {
       const created = await this.player.register(name);
-      this.toasts.show('success', `¡Hola, ${created.name}!`, 'Ya tienes tus créditos DEMO: ¡a apostar!');
+      this.toasts.show('success', `¡Hola, ${created.name}!`, 'Ya tienes tus créditos DEMO. Guarda tu acceso en «Mi acceso», al pie del Inicio.');
       this.form.reset();
       this.registered.emit(created.name);
     } catch (error) {
